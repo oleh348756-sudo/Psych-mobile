@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+	<app title="Psych Engine Mobile" file="PsychMobile" main="Main" packageName="com.psych.engine" package="com.psych.engine" version="0.6.3" company="PsychMobile" preloader="flixel.system.FlxPreloader"/>
+	<window width="1280" height="720" fps="60" background="#000000" hardware="true" vsync="false" resizable="true"/>
+	<window if="mobile" orientation="landscape" fullscreen="true" resizable="false"/>
+
+	<set name="BUILD_DIR" value="export"/>
+	<classpath name="source"/>
+	<assets path="assets" rename="assets"/>
+
+	<haxelib name="lime"/>
+	<haxelib name="openfl"/>
+	<haxelib name="flixel"/>
+	<haxelib name="flixel-addons"/>
+
+	<haxedef name="FLX_NO_DEBUG" unless="debug"/>
+	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN"/>
+	<haxedef name="FLX_NO_SOUND_TRAY"/>
+
+	<config:android target-sdk-version="29" minimum-sdk-version="21"/>
+	<android permission="android.permission.WRITE_EXTERNAL_STORAGE"/>
+	<android permission="android.permission.READ_EXTERNAL_STORAGE"/>
+	<android permission="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+</project>
