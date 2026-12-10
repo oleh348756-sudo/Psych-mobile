@@ -1,0 +1,60 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.2.5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 11
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager --install "platforms;android-29" "platforms;android-30" "build-tools;30.0.3" "ndk;21.4.7075529"
+
+      - name: Install Haxe libraries
+        run: |
+          haxelib install lime 8.0.1 --quiet
+          haxelib install openfl 9.2.1 --quiet
+          haxelib install flixel 5.2.2 --quiet
+          haxelib install flixel-addons 3.0.2 --quiet
+          haxelib install hxcpp 4.2.1 --quiet
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/21.4.7075529"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+          haxelib list
+
+      - name: Build APK
+        run: haxelib run lime build android -arm64 -v
+
+      - name: Sign APK
+        run: |
+          APK=$(find export -name "*.apk" | head -n 1)
+          echo "APK: $APK"
+          keytool -genkey -v -keystore ci.keystore -alias ci -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android -dname "CN=PsychMobile"
+          BT="$ANDROID_HOME/build-tools/30.0.3"
+          "$BT/zipalign" -f -p 4 "$APK" aligned.apk
+          "$BT/apksigner" sign --ks ci.keystore --ks-pass pass:android --key-pass pass:android \
+            --out PsychMobile.apk aligned.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PsychMobile-apk
+          path: PsychMobile.apk
